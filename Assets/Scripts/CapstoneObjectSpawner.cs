@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR;
+using XRInputDevice = UnityEngine.XR.InputDevice;
+using XRCommonUsages = UnityEngine.XR.CommonUsages;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -213,12 +215,12 @@ public class CapstoneObjectSpawner : MonoBehaviour
 
         if (controllerButton == ControllerSpawnButton.AnyPrimaryOrTrigger)
         {
-            var allControllers = new List<InputDevice>();
+            var allControllers = new List<XRInputDevice>();
             InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Controller, allControllers);
             foreach (var dev in allControllers)
             {
-                if ((dev.TryGetFeatureValue(CommonUsages.primaryButton, out bool p) && p) ||
-                    (dev.TryGetFeatureValue(CommonUsages.triggerButton, out bool t) && t))
+                if ((dev.TryGetFeatureValue(XRCommonUsages.primaryButton, out bool p) && p) ||
+                    (dev.TryGetFeatureValue(XRCommonUsages.triggerButton, out bool t) && t))
                 {
                     buttonPressedNow = true;
                     break;
@@ -231,12 +233,12 @@ public class CapstoneObjectSpawner : MonoBehaviour
                 ? (InputDeviceCharacteristics.Left | InputDeviceCharacteristics.Controller)
                 : (InputDeviceCharacteristics.Right | InputDeviceCharacteristics.Controller);
 
-            var devices = new List<InputDevice>();
+            var devices = new List<XRInputDevice>();
             InputDevices.GetDevicesWithCharacteristics(handChar, devices);
 
             InputFeatureUsage<bool> feature = (controllerButton == ControllerSpawnButton.RightTrigger || controllerButton == ControllerSpawnButton.LeftTrigger)
-                ? CommonUsages.triggerButton
-                : CommonUsages.primaryButton;
+                ? XRCommonUsages.triggerButton
+                : XRCommonUsages.primaryButton;
 
             foreach (var device in devices)
             {
@@ -292,7 +294,7 @@ public class CapstoneObjectSpawner : MonoBehaviour
         }
 
         // Direct XR fallback
-        var devices = new List<InputDevice>();
+        var devices = new List<XRInputDevice>();
         InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Right | InputDeviceCharacteristics.Controller, devices);
         foreach (var dev in devices)
         {
