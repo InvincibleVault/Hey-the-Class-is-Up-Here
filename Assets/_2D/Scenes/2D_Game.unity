@@ -167,6 +167,7 @@ GameObject:
   - component: {fileID: 345631542}
   - component: {fileID: 345631541}
   - component: {fileID: 345631545}
+  - component: {fileID: 345631546}
   m_Layer: 0
   m_Name: Camera
   m_TagString: Untagged
@@ -309,6 +310,18 @@ MonoBehaviour:
   bottom: 0
   wallLayer: 0
   wallMaterial: {fileID: 6200000, guid: 2b018108e9b7a5c40bbbeac9880e4b00, type: 2}
+--- !u!114 &345631546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345631540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55b4f8ba3df045a48ae2687acd029ac0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonitorShows2D
 --- !u!1 &561651901
 GameObject:
   m_ObjectHideFlags: 0
@@ -671,7 +684,7 @@ TilemapRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0.0031446815, y: 0.0031446815, z: 0}
+  m_ChunkCullingBounds: {x: 0.006329119, y: 0.006329119, z: 0}
   m_MaxChunkCount: 32
   m_MaxFrameAge: 64
   m_SortOrder: 0
