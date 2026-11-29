@@ -1,39 +1,39 @@
-# Object spawning scripts (capstone 3D prototype)
+# Object Spawning Scripts (Capstone 3D Prototype)
 
 ## Files
 
-- `CapstoneObjectSpawner.cs`: the spawner. One per scene. Holds the prefab list,
-  the spawn point, and the spawn/clear logic.
-- `SpawnButton.cs`: one per UI button. Each button spawns exactly one
-  object, so the button layout is the spawn menu.
+- `CapstoneObjectSpawner.cs`: Main spawner singleton (`CapstoneObjectSpawner.Instance`). Manages the spawnable prefab registry, spawn point, jitter, rotation, haptic feedback, VR controller triggers (e.g. Meta Quest 3S 'A' button / Trigger / 'X'), and editor Play Mode keyboard shortcuts (Space, 1, 2, 3, C).
+- `SpawnButton.cs`: Attached to UI buttons (Ray click or physical Poke). Spawns an assigned prefab or index, sets it as the active prefab for controller button spawning, and automatically resolves the spawner if unlinked.
 
-## Setup (5 minutes, in Unity)
+## Supported Spawning Modes
 
-1. Copy both scripts into the project's `Assets/Scripts/` folder.
-2. Create an empty GameObject (name it "Spawner") and add
-   `CapstoneObjectSpawner` to it.
-3. Optional: create an empty GameObject as a spawn point, drag it into
-   the spawner's Spawn Point field. Otherwise objects spawn at the
-   spawner's own position.
-4. For each UI button, add `SpawnButton`, drag the Spawner object into
-   its Spawner field, then either drag a prefab into Object To Spawn
-   or set Prefab Index to match the spawner's list order.
-5. Press Play and click the buttons. Objects appear at the spawn point.
+1. **VR UI Buttons (Ray Interactor or Poke Interactor)**:
+   - Clicking or poking the button invokes `SpawnButton.OnButtonClicked()`, spawning the 3D interactable object and setting it as the active prefab.
+2. **VR Controller Button Push (Meta Quest 3S Touch Plus & XR Common Usages)**:
+   - Pressing the configured controller button (default: `A` / Primary Button or Trigger) spawns the currently active 3D object.
+   - Includes haptic rumble on the spawning hand.
+3. **Editor Play Mode Keyboard Shortcuts**:
+   - `Spacebar`: Spawn currently active 3D object.
+   - `1`: Spawn Cube (Index 0).
+   - `2`: Spawn Sphere (Index 1).
+   - `3`: Spawn Torus (Index 2).
+   - `C`: Clear all spawned objects.
+4. **Clear / Reset**:
+   - `ClearSpawned()` destroys all objects spawned in the session (both under `SpawnedObjects` parent and internally tracked spawned instances). Wired to the UI "Delete" button.
 
-## Adding a new object later
+## Active Scene Configuration (`Assets/Scenes/VR Game.unity`)
 
-Either add its prefab to the spawner's Spawnable Prefabs list and point
-a button at that index, or drag the prefab straight onto a new button's
-Object To Spawn field. No code changes needed either way.
-
-## Notes
-
-- `ClearSpawned()` only works when a Spawned Parent is set. Wire it to
-  a "Clear" button if the prototype needs a reset.
-- Position Jitter and Randomize Rotation Y are off by default (zero /
-  false). Turn them on in the inspector if spawned objects should not
-  stack exactly on top of each other.
-- These scripts were written against standard Unity conventions and
-  have not been compiled inside the project yet. Open them in Unity and
-  confirm there are no conflicts with existing script or prefab names
-  before pushing.
+- **Spawner GameObject**: `Object Spawner`
+  - `Spawn Point`: Child Transform at local `(0, 0, 0)`
+  - `Spawned Parent`: `SpawnedObjects` GameObject
+  - `Position Jitter`: `(0.05, 0.02, 0.05)`
+  - `Randomize Rotation Y`: Enabled
+  - `Spawnable Prefabs`:
+    0. `Cube Interactable.prefab`
+    1. `Sphere Interactable.prefab`
+    2. `Torus Interactable Variant.prefab`
+- **UI Menu**: Located in the Create / Pause Menu Canvas
+  - `Cube Button`: Spawns Cube (Index 0)
+  - `Sphere Button`: Spawns Sphere (Index 1)
+  - `Torus Button`: Spawns Torus (Index 2)
+  - `Delete Button`: Calls `ClearSpawned()`

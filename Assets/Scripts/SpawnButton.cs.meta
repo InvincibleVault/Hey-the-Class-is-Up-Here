@@ -1,6 +1,5 @@
 fileFormatVersion: 2
-<<<<<<< HEAD
-guid: b2c3d4e5f60718293a4b5c6d7e8f90a1
+guid: 2fa34e084e29c7d4486d792bb4887352
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
@@ -10,6 +9,3 @@ MonoImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-=======
-guid: b2c3d4e5f60718293a4b5c6d7e8f90a1
->>>>>>> 2D-Game

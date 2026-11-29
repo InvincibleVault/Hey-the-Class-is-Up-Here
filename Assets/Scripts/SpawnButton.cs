@@ -30,7 +30,15 @@ public class SpawnButton : MonoBehaviour
 
         if (spawner == null)
         {
-            spawner = FindFirstObjectByType<CapstoneObjectSpawner>();
+            spawner = FindAnyObjectByType<CapstoneObjectSpawner>();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (m_Button != null)
+        {
+            m_Button.onClick.RemoveListener(OnButtonClicked);
         }
     }
 
@@ -43,7 +51,7 @@ public class SpawnButton : MonoBehaviour
     {
         if (spawner == null)
         {
-            spawner = FindFirstObjectByType<CapstoneObjectSpawner>();
+            spawner = FindAnyObjectByType<CapstoneObjectSpawner>();
             if (spawner == null)
             {
                 Debug.LogWarning($"[SpawnButton] No spawner assigned on button '{gameObject.name}' and none found in the scene.");
@@ -53,11 +61,13 @@ public class SpawnButton : MonoBehaviour
 
         if (objectToSpawn != null)
         {
+            Debug.Log($"[SpawnButton] '{gameObject.name}' clicked -> spawning '{objectToSpawn.name}'.");
             spawner.SetActivePrefab(objectToSpawn);
             spawner.SpawnPrefab(objectToSpawn);
         }
         else if (prefabIndex >= 0)
         {
+            Debug.Log($"[SpawnButton] '{gameObject.name}' clicked -> spawning index {prefabIndex}.");
             spawner.SetActiveIndex(prefabIndex);
             spawner.SpawnObject(prefabIndex);
         }

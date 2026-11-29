@@ -21,7 +21,7 @@ namespace MetaQuest3S.Input
         {
             if (m_LeftController == null || m_RightController == null)
             {
-                var mappings = FindObjectsByType<Quest3SControllerMapping>(FindObjectsSortMode.None);
+                var mappings = FindObjectsByType<Quest3SControllerMapping>();
                 foreach (var map in mappings)
                 {
                     if (map.Hand == ControllerHand.Left && m_LeftController == null)
