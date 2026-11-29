@@ -35,7 +35,7 @@ namespace MetaQuest3S.Input
             {
                 if (s_Instance == null)
                 {
-                    s_Instance = FindFirstObjectByType<Quest3SInputManager>();
+                    s_Instance = FindAnyObjectByType<Quest3SInputManager>();
                     if (s_Instance == null)
                     {
                         GameObject go = new GameObject("Quest3S_InputManager");

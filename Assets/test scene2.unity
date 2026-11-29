@@ -26592,7 +26592,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 777100001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f60718293a4b5c6d7e8f90, type: 3}
+  m_Script: {fileID: 11500000, guid: 8db3dbe727f2d5048bd076955121f185, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CapstoneObjectSpawner
   spawnPoint: {fileID: 777100005}
@@ -26607,7 +26607,8 @@ MonoBehaviour:
   enableControllerButtonSpawn: 1
   controllerButton: 0
   enableHaptics: 1
-  enableKeyboardShortcuts: 1--- !u!1 &777100004
+  enableKeyboardShortcuts: 1
+--- !u!1 &777100004
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -26678,7 +26679,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 867161140}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2c3d4e5f60718293a4b5c6d7e8f90a1, type: 3}
+  m_Script: {fileID: 11500000, guid: 2fa34e084e29c7d4486d792bb4887352, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SpawnButton
   spawner: {fileID: 777100003}
@@ -26693,7 +26694,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 658191447}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2c3d4e5f60718293a4b5c6d7e8f90a1, type: 3}
+  m_Script: {fileID: 11500000, guid: 2fa34e084e29c7d4486d792bb4887352, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SpawnButton
   spawner: {fileID: 777100003}
@@ -26708,7 +26709,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 761866529}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2c3d4e5f60718293a4b5c6d7e8f90a1, type: 3}
+  m_Script: {fileID: 11500000, guid: 2fa34e084e29c7d4486d792bb4887352, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SpawnButton
   spawner: {fileID: 777100003}
