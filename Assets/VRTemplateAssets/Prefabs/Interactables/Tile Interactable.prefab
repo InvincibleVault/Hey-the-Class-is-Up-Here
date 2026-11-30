@@ -433,6 +433,7 @@ GameObject:
   - component: {fileID: 5772849930776200815}
   - component: {fileID: 365257721316361150}
   - component: {fileID: 4332805695139172968}
+  - component: {fileID: 9102837465192837401}
   m_Layer: 0
   m_Name: Tile Interactable
   m_TagString: Untagged
@@ -450,7 +451,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 60, y: 5, z: 60}
+  m_LocalScale: {x: 100, y: 10, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7378809130653777471}
@@ -481,7 +482,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 1
@@ -585,7 +586,7 @@ MonoBehaviour:
   m_SmoothScale: 0
   m_SmoothScaleAmount: 8
   m_TightenScale: 0.1
-  m_ThrowOnDetach: 1
+  m_ThrowOnDetach: 0
   m_ThrowSmoothingDuration: 0.25
   m_ThrowSmoothingCurve:
     serializedVersion: 2
@@ -629,14 +630,42 @@ MonoBehaviour:
   m_PermittedDisplacementAxes: -1
   m_ConstrainedAxisDisplacementMode: 1
   m_TwoHandedRotationMode: 1
-  m_AllowOneHandedScaling: 1
-  m_AllowTwoHandedScaling: 1
+  m_AllowOneHandedScaling: 0
+  m_AllowTwoHandedScaling: 0
   m_OneHandedScaleSpeed: 0.5
   m_ThresholdMoveRatioForScale: 0.01
   m_ClampScaling: 1
   m_MinimumScaleRatio: 0.25
   m_MaximumScaleRatio: 2
   m_ScaleMultiplier: 0.25
+--- !u!114 &9102837465192837401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6640387835271095783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4b8c2d1e6f349758b2d4c1e9f7a3012, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FloorSnapTile
+  tileSize: {x: 1, y: 0.1, z: 1}
+  gridSizeXZ: 1
+  gridOffsetXZ: {x: 0.5, y: 0.5}
+  rotationSnapDegrees: 90
+  snapLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  fallbackFloorY: -0.03
+  raycastStartOffset: 0.35
+  maxRaycastDistance: 20
+  minSurfaceNormalY: 0.7
+  snapOnSpawn: 1
+  snapOnRelease: 1
+  lockKinematicOnSnap: 1
+  showGhostPreview: 1
+  previewColor: {r: 0.15, g: 0.85, b: 1, a: 0.35}
 --- !u!1 &7610848028711754152
 GameObject:
   m_ObjectHideFlags: 0

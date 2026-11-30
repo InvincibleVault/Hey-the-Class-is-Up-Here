@@ -68,6 +68,7 @@ public class CapstoneObjectSpawner : MonoBehaviour
     [SerializeField] private bool enableKeyboardShortcuts = true;
 
     private bool m_WasXrButtonPressed = false;
+    private int m_LastControllerSpawnFrame = -1;
     private GameObject m_ActivePrefabOverride;
     private readonly List<GameObject> m_SpawnedInstances = new List<GameObject>();
 #if ENABLE_INPUT_SYSTEM
@@ -253,6 +254,11 @@ public class CapstoneObjectSpawner : MonoBehaviour
         if (spawnInFrontOfCamera)
         {
             Camera mainCam = Camera.main;
+            if (mainCam == null)
+            {
+                mainCam = FindAnyObjectByType<Camera>();
+            }
+
             if (mainCam != null)
             {
                 Vector3 forward = mainCam.transform.forward;
@@ -304,25 +310,36 @@ public class CapstoneObjectSpawner : MonoBehaviour
     // Controller input polling
     private bool CheckControllerButtonDown()
     {
+        if (m_LastControllerSpawnFrame == Time.frameCount)
+        {
+            return false;
+        }
+
 #if ENABLE_INPUT_SYSTEM
         if (m_SpawnInputAction == null || m_BoundControllerButton != controllerButton)
         {
             RebuildSpawnInputAction();
         }
 
-        if (m_SpawnInputAction != null && m_SpawnInputAction.controls.Count > 0)
+        if (m_SpawnInputAction != null && m_SpawnInputAction.controls.Count > 0 &&
+            m_SpawnInputAction.WasPressedThisFrame())
         {
-            m_WasXrButtonPressed = m_SpawnInputAction.IsPressed();
-            return m_SpawnInputAction.WasPressedThisFrame();
+            m_WasXrButtonPressed = true;
+            m_LastControllerSpawnFrame = Time.frameCount;
+            return true;
         }
 #endif
 
-        // Meta Quest 3S central input manager fallback (exclusive when target controller is connected)
+        // Meta Quest 3S central input manager fallback
         var manager = Quest3SInputManager.Instance;
         if (manager != null && IsQuest3SControllerConnected(manager))
         {
             m_WasXrButtonPressed = IsQuest3SButtonHeld();
-            return IsQuest3SButtonDown();
+            if (IsQuest3SButtonDown())
+            {
+                m_LastControllerSpawnFrame = Time.frameCount;
+                return true;
+            }
         }
 
         // Direct XR InputDevices fallback
@@ -370,6 +387,7 @@ public class CapstoneObjectSpawner : MonoBehaviour
             if (!m_WasXrButtonPressed)
             {
                 m_WasXrButtonPressed = true;
+                m_LastControllerSpawnFrame = Time.frameCount;
                 return true;
             }
         }
@@ -440,6 +458,8 @@ public class CapstoneObjectSpawner : MonoBehaviour
             if (kb.digit1Key.wasPressedThisFrame) SpawnObject(0);
             if (kb.digit2Key.wasPressedThisFrame) SpawnObject(1);
             if (kb.digit3Key.wasPressedThisFrame) SpawnObject(2);
+            if (kb.digit4Key.wasPressedThisFrame) SpawnObject(3);
+            if (kb.digit5Key.wasPressedThisFrame) SpawnObject(4);
             if (kb.cKey.wasPressedThisFrame) ClearSpawned();
             return;
         }
@@ -449,6 +469,8 @@ public class CapstoneObjectSpawner : MonoBehaviour
         if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha1)) SpawnObject(0);
         if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha2)) SpawnObject(1);
         if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) SpawnObject(2);
+        if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha4)) SpawnObject(3);
+        if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha5)) SpawnObject(4);
         if (UnityEngine.Input.GetKeyDown(KeyCode.C)) ClearSpawned();
 #endif
     }

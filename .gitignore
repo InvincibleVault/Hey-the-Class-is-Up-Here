@@ -84,6 +84,9 @@ mono_crash.*
 *.unitypackage
 *.unitypackage.meta
 *.app
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+/.local/
+/git
 
 # Crashlytics generated file
 crashlytics-build.properties
