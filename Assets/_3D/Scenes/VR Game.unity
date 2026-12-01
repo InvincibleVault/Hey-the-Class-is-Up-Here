@@ -11006,7 +11006,7 @@ MonoBehaviour:
   controllerDespawnButton: 1
   despawnMode: 0
   enableHaptics: 1
-  enableKeyboardShortcuts: 1
+  enableKeyboardShortcuts: 0
 --- !u!1 &841128059
 GameObject:
   m_ObjectHideFlags: 0
@@ -16815,6 +16815,10 @@ PrefabInstance:
     - target: {fileID: 4750419575962273167, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -23
+      objectReference: {fileID: 0}
+    - target: {fileID: 5518899284880179291, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8806329115733545877, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_Name
