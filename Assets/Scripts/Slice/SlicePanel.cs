@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SliceGame.Contract;
+using SliceGame.Networking;
 using SliceGame.World3D;
 using UnityEngine;
 
@@ -47,7 +48,8 @@ public class SlicePanel : MonoBehaviour
         if (receiver == null)
         {
             receiver = FindAnyObjectByType<SliceReceiver2D>();
-            if (receiver == null) return; // the 2D scene isn't loaded yet
+            if (receiver == null && (SliceNetworkSession.Instance == null || !SliceNetworkSession.Instance.IsConnectedToRemote))
+                return; // neither local 2D scene nor remote 2D peer is ready yet
         }
 
         Vector3 s = screen.lossyScale;
@@ -96,7 +98,8 @@ public class SlicePanel : MonoBehaviour
         foreach (Collider key in entries.Keys) if (key == null || !seen.Contains(key)) stale.Add(key);
         foreach (Collider key in stale) entries.Remove(key);
 
-        receiver.ApplySlices(output);
+        if (receiver != null) receiver.ApplySlices(output);
+        if (SliceNetworkSession.Instance != null) SliceNetworkSession.Instance.PublishSlices(output);
     }
 
     bool TryGetShape(Collider c, out Vector3[] verts, out int[] tris, out Matrix4x4 m)

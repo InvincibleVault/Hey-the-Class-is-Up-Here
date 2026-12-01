@@ -175,6 +175,7 @@ public class SliceReceiver2D : MonoBehaviour
     void KeepPlayerOutside()
     {
         if (playerBody == null || playerCollider == null) return;
+        if (player != null && player.IsNetworkMirror) return;
 
         var filter = new ContactFilter2D { useTriggers = false };
         filter.SetLayerMask(Physics2D.GetLayerCollisionMask(player.gameObject.layer) | (1 << layer));

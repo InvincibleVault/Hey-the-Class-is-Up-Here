@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Hey-the-Class-is-Up-Here-main 5.slnx"
+    "dotnet.defaultSolution": "Hey-the-Class-is-Up-Here-main 6.slnx"
 }
