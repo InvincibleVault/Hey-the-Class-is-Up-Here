@@ -9688,6 +9688,7 @@ GameObject:
   - component: {fileID: 776475238}
   - component: {fileID: 776475237}
   - component: {fileID: 776475236}
+  - component: {fileID: 776475239}
   m_Layer: 0
   m_Name: 2D_World
   m_TagString: Untagged
@@ -9885,7 +9886,7 @@ Rigidbody:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 0
@@ -9893,6 +9894,23 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 2
+--- !u!114 &776475239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 776475234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92f596b52607c754e9cf31f114089c0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlicePanel
+  screen: {fileID: 984069708}
+  sliceLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  receiver: {fileID: 0}
 --- !u!1 &779285799
 GameObject:
   m_ObjectHideFlags: 0
@@ -11004,7 +11022,7 @@ MonoBehaviour:
   controllerButton: 5
   enableControllerButtonDespawn: 1
   controllerDespawnButton: 1
-  despawnMode: 0
+  despawnMode: 2
   despawnPointer: {fileID: 1200886139}
   enableHaptics: 1
   enableKeyboardShortcuts: 0
