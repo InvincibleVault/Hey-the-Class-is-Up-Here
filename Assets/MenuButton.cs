@@ -28,42 +28,28 @@ public class MenuToggle : MonoBehaviour
     [SerializeField] private MenuToggleFallbackButton fallbackButton = MenuToggleFallbackButton.None;
 
     private int m_LastToggleFrame = -1;
-    private bool m_WasFallbackPressed = false;
+    private bool m_WasHeld = false;
 
     private void OnEnable()
     {
-        if (menuAction.action != null)
-        {
-            menuAction.action.Enable();
-            menuAction.action.performed += OnMenuPressed;
-        }
+        menuAction.action?.Enable();
     }
 
     private void OnDisable()
     {
-        if (menuAction.action != null)
-        {
-            menuAction.action.performed -= OnMenuPressed;
-            menuAction.action.Disable();
-        }
+        menuAction.action?.Disable();
     }
 
     private void Update()
     {
-        if (fallbackButton == MenuToggleFallbackButton.None || m_LastToggleFrame == Time.frameCount)
-        {
-            return;
-        }
+        bool held = (menuAction.action != null && menuAction.action.enabled && menuAction.action.IsPressed())
+                    || IsFallbackHeld();
 
-        if (CheckFallbackButtonDown())
+        if (held && !m_WasHeld)
         {
             ToggleMenu();
         }
-    }
-
-    private void OnMenuPressed(InputAction.CallbackContext ctx)
-    {
-        ToggleMenu();
+        m_WasHeld = held;
     }
 
     public void ToggleMenu()
@@ -107,16 +93,17 @@ public class MenuToggle : MonoBehaviour
         menu.transform.rotation = Quaternion.LookRotation(forward);
     }
 
-    private bool CheckFallbackButtonDown()
+    private bool IsFallbackHeld()
     {
-        var manager = Quest3SInputManager.Instance;
-        if (manager != null && IsQuest3SControllerConnected(manager))
+        if (fallbackButton == MenuToggleFallbackButton.None)
         {
-            m_WasFallbackPressed = IsQuest3SButtonHeld();
-            if (IsQuest3SButtonDown())
-            {
-                return true;
-            }
+            return false;
+        }
+
+        var manager = Quest3SInputManager.Instance;
+        if (manager != null && IsQuest3SControllerConnected(manager) && IsQuest3SButtonHeld())
+        {
+            return true;
         }
 
         InputDeviceCharacteristics handChar = fallbackButton == MenuToggleFallbackButton.RightB_Secondary
@@ -130,31 +117,15 @@ public class MenuToggle : MonoBehaviour
             _ => XRCommonUsages.primaryButton
         };
 
-        bool pressedNow = false;
         var devices = new List<XRInputDevice>();
         InputDevices.GetDevicesWithCharacteristics(handChar, devices);
         foreach (var device in devices)
         {
             if (device.TryGetFeatureValue(feature, out bool pressed) && pressed)
             {
-                pressedNow = true;
-                break;
-            }
-        }
-
-        if (pressedNow)
-        {
-            if (!m_WasFallbackPressed)
-            {
-                m_WasFallbackPressed = true;
                 return true;
             }
         }
-        else
-        {
-            m_WasFallbackPressed = false;
-        }
-
         return false;
     }
 

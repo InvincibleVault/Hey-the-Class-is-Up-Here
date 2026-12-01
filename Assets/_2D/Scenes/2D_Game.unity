@@ -568,6 +568,8 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 256
+  moveAction: {fileID: 1657828591752741420, guid: 77b2f35f14e2b0c41b535f4c3d5666e9, type: 3}
+  jumpAction: {fileID: 5417836996540477069, guid: 77b2f35f14e2b0c41b535f4c3d5666e9, type: 3}
 --- !u!70 &602050380
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

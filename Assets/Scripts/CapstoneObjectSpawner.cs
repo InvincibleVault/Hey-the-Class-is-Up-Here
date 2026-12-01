@@ -32,7 +32,8 @@ public enum ControllerDespawnButton
 public enum DespawnMode
 {
     LastSpawned,
-    ClearAll
+    ClearAll,
+    PointedAt
 }
 
 /// <summary>
@@ -85,6 +86,9 @@ public class CapstoneObjectSpawner : MonoBehaviour
 
     [Tooltip("Whether the despawner removes the most recently spawned object or clears all spawned objects.")]
     [SerializeField] private DespawnMode despawnMode = DespawnMode.LastSpawned;
+
+    [Tooltip("Pointed At mode: the left controller's Near-Far Interactor.")]
+    [SerializeField] private UnityEngine.XR.Interaction.Toolkit.Interactors.XRBaseInteractor despawnPointer;
 
     [Tooltip("Play haptic rumble when an object is spawned or despawned.")]
     [SerializeField] private bool enableHaptics = true;
@@ -368,7 +372,56 @@ public class CapstoneObjectSpawner : MonoBehaviour
             return;
         }
 
+        if (despawnMode == DespawnMode.PointedAt)
+        {
+            DespawnPointedObject();
+            return;
+        }
+
         DespawnLastObject();
+    }
+
+    /// <summary>
+    /// Removes the spawned object the left controller is pointing at (if any).
+    /// </summary>
+    public void DespawnPointedObject()
+    {
+        GameObject target = FindPointedSpawnedObject();
+        if (target == null)
+        {
+            Debug.Log("[CapstoneObjectSpawner] Not pointing at a spawned object.");
+            return;
+        }
+
+        m_SpawnedInstances.Remove(target);
+        Destroy(target);
+        TriggerHaptics(amplitude: 0.35f, duration: 0.08f, leftHand: true);
+    }
+
+    private GameObject FindPointedSpawnedObject()
+    {
+        if (despawnPointer == null)
+        {
+            Debug.LogWarning("[CapstoneObjectSpawner] Despawn Mode is Pointed At, but no Despawn Pointer is assigned.");
+            return null;
+        }
+
+        foreach (var hovered in despawnPointer.interactablesHovered)
+        {
+            GameObject root = FindSpawnedRoot(hovered.transform);
+            if (root != null) return root;
+        }
+        return null;
+    }
+
+    // The spawned object that 't' is part of, or null.
+    private GameObject FindSpawnedRoot(Transform t)
+    {
+        foreach (GameObject instance in m_SpawnedInstances)
+        {
+            if (instance != null && t.IsChildOf(instance.transform)) return instance;
+        }
+        return null;
     }
 
     /// <summary>
@@ -439,13 +492,11 @@ public class CapstoneObjectSpawner : MonoBehaviour
         }
     }
 
-    // Controller input polling
+    // Controller input polling: every source is combined into one "held" value,
+    // and a single edge check turns that into exactly one press.
     private bool CheckControllerButtonDown()
     {
-        if (m_LastControllerSpawnFrame == Time.frameCount)
-        {
-            return false;
-        }
+        bool held = false;
 
 #if ENABLE_INPUT_SYSTEM
         if (m_SpawnInputAction == null || m_BoundControllerButton != controllerButton)
@@ -453,67 +504,65 @@ public class CapstoneObjectSpawner : MonoBehaviour
             RebuildSpawnInputAction();
         }
 
-        if (PollInputActionDown(m_SpawnInputAction, ref m_WasXrButtonPressed, ref m_LastControllerSpawnFrame))
+        if (m_SpawnInputAction != null && m_SpawnInputAction.IsPressed())
         {
-            return true;
+            held = true;
         }
 #endif
 
-        // Meta Quest 3S central input manager fallback
-        var manager = Quest3SInputManager.Instance;
-        if (manager != null && IsQuest3SControllerConnected(manager))
+        if (!held)
         {
-            m_WasXrButtonPressed = IsQuest3SButtonHeld();
-            if (IsQuest3SButtonDown())
+            var manager = Quest3SInputManager.Instance;
+            if (manager != null && IsQuest3SControllerConnected(manager) && IsQuest3SButtonHeld())
             {
-                m_LastControllerSpawnFrame = Time.frameCount;
-                return true;
+                held = true;
             }
         }
 
-        // Direct XR InputDevices fallback
-        bool buttonPressedNow = false;
-
-        if (controllerButton == ControllerSpawnButton.AnyPrimaryOrTrigger)
+        if (!held)
         {
-            var allControllers = new List<XRInputDevice>();
-            InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Controller, allControllers);
-            foreach (var dev in allControllers)
+            if (controllerButton == ControllerSpawnButton.AnyPrimaryOrTrigger)
             {
-                if ((dev.TryGetFeatureValue(XRCommonUsages.primaryButton, out bool p) && p) ||
-                    (dev.TryGetFeatureValue(XRCommonUsages.triggerButton, out bool t) && t))
+                var allControllers = new List<XRInputDevice>();
+                InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Controller, allControllers);
+                foreach (var dev in allControllers)
                 {
-                    buttonPressedNow = true;
-                    break;
+                    if ((dev.TryGetFeatureValue(XRCommonUsages.primaryButton, out bool p) && p) ||
+                        (dev.TryGetFeatureValue(XRCommonUsages.triggerButton, out bool t) && t))
+                    {
+                        held = true;
+                        break;
+                    }
                 }
             }
-        }
-        else
-        {
-            InputDeviceCharacteristics handChar = (controllerButton == ControllerSpawnButton.X_Button || controllerButton == ControllerSpawnButton.LeftTrigger)
-                ? (InputDeviceCharacteristics.Left | InputDeviceCharacteristics.Controller)
-                : (InputDeviceCharacteristics.Right | InputDeviceCharacteristics.Controller);
-
-            InputFeatureUsage<bool> feature = controllerButton switch
+            else
             {
-                ControllerSpawnButton.RightTrigger or ControllerSpawnButton.LeftTrigger => XRCommonUsages.triggerButton,
-                ControllerSpawnButton.B_Or_Secondary => XRCommonUsages.secondaryButton,
-                _ => XRCommonUsages.primaryButton
-            };
+                InputDeviceCharacteristics handChar = (controllerButton == ControllerSpawnButton.X_Button || controllerButton == ControllerSpawnButton.LeftTrigger)
+                    ? (InputDeviceCharacteristics.Left | InputDeviceCharacteristics.Controller)
+                    : (InputDeviceCharacteristics.Right | InputDeviceCharacteristics.Controller);
 
-            buttonPressedNow = IsDirectXRFeaturePressed(handChar, feature);
+                InputFeatureUsage<bool> feature = controllerButton switch
+                {
+                    ControllerSpawnButton.RightTrigger or ControllerSpawnButton.LeftTrigger => XRCommonUsages.triggerButton,
+                    ControllerSpawnButton.B_Or_Secondary => XRCommonUsages.secondaryButton,
+                    _ => XRCommonUsages.primaryButton
+                };
+
+                held = IsDirectXRFeaturePressed(handChar, feature);
+            }
         }
 
-        return UpdateEdgeTrigger(buttonPressedNow, ref m_WasXrButtonPressed, ref m_LastControllerSpawnFrame);
+        return UpdateEdgeTrigger(held, ref m_WasXrButtonPressed, ref m_LastControllerSpawnFrame);
     }
 
     private bool CheckControllerDespawnDown()
     {
-        if (controllerDespawnButton == ControllerDespawnButton.None ||
-            m_LastControllerDespawnFrame == Time.frameCount)
+        if (controllerDespawnButton == ControllerDespawnButton.None)
         {
             return false;
         }
+
+        bool held = false;
 
 #if ENABLE_INPUT_SYSTEM
         if (m_DespawnInputAction == null || m_BoundDespawnButton != controllerDespawnButton)
@@ -521,38 +570,40 @@ public class CapstoneObjectSpawner : MonoBehaviour
             RebuildDespawnInputAction();
         }
 
-        if (PollInputActionDown(m_DespawnInputAction, ref m_WasXrDespawnPressed, ref m_LastControllerDespawnFrame))
+        if (m_DespawnInputAction != null && m_DespawnInputAction.IsPressed())
         {
-            return true;
+            held = true;
         }
 #endif
 
-        var manager = Quest3SInputManager.Instance;
-        if (manager != null && IsQuest3SDespawnControllerConnected(manager))
+        if (!held)
         {
-            m_WasXrDespawnPressed = IsQuest3SDespawnButtonHeld();
-            if (IsQuest3SDespawnButtonDown())
+            var manager = Quest3SInputManager.Instance;
+            if (manager != null && IsQuest3SDespawnControllerConnected(manager) && IsQuest3SDespawnButtonHeld())
             {
-                m_LastControllerDespawnFrame = Time.frameCount;
-                return true;
+                held = true;
             }
         }
 
-        InputDeviceCharacteristics handChar =
-            (controllerDespawnButton == ControllerDespawnButton.B_Button ||
-             controllerDespawnButton == ControllerDespawnButton.RightTrigger)
-                ? (InputDeviceCharacteristics.Right | InputDeviceCharacteristics.Controller)
-                : (InputDeviceCharacteristics.Left | InputDeviceCharacteristics.Controller);
-
-        InputFeatureUsage<bool> feature = controllerDespawnButton switch
+        if (!held)
         {
-            ControllerDespawnButton.Y_Or_Secondary or ControllerDespawnButton.B_Button => XRCommonUsages.secondaryButton,
-            ControllerDespawnButton.LeftTrigger or ControllerDespawnButton.RightTrigger => XRCommonUsages.triggerButton,
-            _ => XRCommonUsages.primaryButton
-        };
+            InputDeviceCharacteristics handChar =
+                (controllerDespawnButton == ControllerDespawnButton.B_Button ||
+                 controllerDespawnButton == ControllerDespawnButton.RightTrigger)
+                    ? (InputDeviceCharacteristics.Right | InputDeviceCharacteristics.Controller)
+                    : (InputDeviceCharacteristics.Left | InputDeviceCharacteristics.Controller);
 
-        bool buttonPressedNow = IsDirectXRFeaturePressed(handChar, feature);
-        return UpdateEdgeTrigger(buttonPressedNow, ref m_WasXrDespawnPressed, ref m_LastControllerDespawnFrame);
+            InputFeatureUsage<bool> feature = controllerDespawnButton switch
+            {
+                ControllerDespawnButton.Y_Or_Secondary or ControllerDespawnButton.B_Button => XRCommonUsages.secondaryButton,
+                ControllerDespawnButton.LeftTrigger or ControllerDespawnButton.RightTrigger => XRCommonUsages.triggerButton,
+                _ => XRCommonUsages.primaryButton
+            };
+
+            held = IsDirectXRFeaturePressed(handChar, feature);
+        }
+
+        return UpdateEdgeTrigger(held, ref m_WasXrDespawnPressed, ref m_LastControllerDespawnFrame);
     }
 
 #if ENABLE_INPUT_SYSTEM
