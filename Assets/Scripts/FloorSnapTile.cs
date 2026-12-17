@@ -59,16 +59,18 @@ public class FloorSnapTile : MonoBehaviour
 
     private XRGrabInteractable m_GrabInteractable;
     private Rigidbody m_Rigidbody;
+    private BoxCollider m_BoxCollider;
     private GameObject m_PreviewGhost;
     private Material m_PreviewMaterial;
     private readonly RaycastHit[] m_HitBuffer = new RaycastHit[16];
 
-    public Vector3 TileSize => tileSize;
+    public Vector3 TileSize => SnapPreviewHelper.GetWorldBoxSize(m_BoxCollider, tileSize);
 
     private void Awake()
     {
         m_GrabInteractable = GetComponent<XRGrabInteractable>();
         m_Rigidbody = GetComponent<Rigidbody>();
+        m_BoxCollider = GetComponentInChildren<BoxCollider>();
     }
 
     private void OnEnable()
@@ -154,226 +156,64 @@ public class FloorSnapTile : MonoBehaviour
     public void SnapToFloor()
     {
         ComputeSnapPose(out Vector3 targetPosition, out Quaternion targetRotation);
-
-        if (m_Rigidbody != null)
-        {
-            if (!m_Rigidbody.isKinematic)
-            {
-                m_Rigidbody.linearVelocity = Vector3.zero;
-                m_Rigidbody.angularVelocity = Vector3.zero;
-            }
-
-            transform.SetPositionAndRotation(targetPosition, targetRotation);
-            m_Rigidbody.position = targetPosition;
-            m_Rigidbody.rotation = targetRotation;
-
-            if (lockKinematicOnSnap)
-            {
-                m_Rigidbody.isKinematic = true;
-            }
-        }
-        else
-        {
-            transform.SetPositionAndRotation(targetPosition, targetRotation);
-        }
+        SnapPreviewHelper.ApplyPose(transform, m_Rigidbody, targetPosition, targetRotation, lockKinematicOnSnap);
     }
 
     /// <summary>
     /// Calculates the target grid-snapped position and 90-degree yaw rotation for this tile.
+    /// Probes the full tile footprint so tiles also rest cleanly atop walls as flat roofs.
     /// </summary>
     public void ComputeSnapPose(out Vector3 targetPosition, out Quaternion targetRotation)
     {
-        float snappedX = SnapAxis(transform.position.x, gridOffsetXZ.x, gridSizeXZ);
-        float snappedZ = SnapAxis(transform.position.z, gridOffsetXZ.y, gridSizeXZ);
+        Vector3 size = TileSize;
+        float snappedX = SnapPreviewHelper.SnapAxis(transform.position.x, gridOffsetXZ.x, gridSizeXZ);
+        float snappedZ = SnapPreviewHelper.SnapAxis(transform.position.z, gridOffsetXZ.y, gridSizeXZ);
 
-        float snappedYaw = rotationSnapDegrees > 0.001f
-            ? Mathf.Round(transform.eulerAngles.y / rotationSnapDegrees) * rotationSnapDegrees
-            : transform.eulerAngles.y;
+        float snappedYaw = SnapPreviewHelper.SnapYaw(transform.eulerAngles.y, rotationSnapDegrees);
         targetRotation = Quaternion.Euler(0f, snappedYaw, 0f);
 
-        float surfaceY = FindSurfaceY(snappedX, snappedZ);
-        float halfHeight = tileSize.y * 0.5f;
-        targetPosition = new Vector3(snappedX, surfaceY + halfHeight, snappedZ);
-    }
-
-    private static float SnapAxis(float value, float offset, float step)
-    {
-        if (step <= 0.0001f)
-        {
-            return value;
-        }
-
-        return Mathf.Round((value - offset) / step) * step + offset;
-    }
-
-    private float FindSurfaceY(float x, float z)
-    {
         float startY = Mathf.Max(transform.position.y, fallbackFloorY) + raycastStartOffset;
-        Vector3 rayOrigin = new Vector3(x, startY, z);
-
-        int hitCount = Physics.RaycastNonAlloc(
-            rayOrigin,
-            Vector3.down,
-            m_HitBuffer,
+        float surfaceY = SnapPreviewHelper.FindHighestFootprintSurfaceY(
+            transform,
+            new Vector3(snappedX, 0f, snappedZ),
+            targetRotation,
+            new Vector2(size.x, size.z),
+            startY,
             maxRaycastDistance,
+            fallbackFloorY,
+            minSurfaceNormalY,
             snapLayerMask,
-            QueryTriggerInteraction.Ignore);
+            m_HitBuffer);
 
-        float bestDistance = float.PositiveInfinity;
-        float bestY = fallbackFloorY;
-        bool foundValidHit = false;
-
-        for (int i = 0; i < hitCount; i++)
-        {
-            RaycastHit hit = m_HitBuffer[i];
-            if (!IsValidSnapSurface(hit))
-            {
-                continue;
-            }
-
-            if (hit.distance < bestDistance)
-            {
-                bestDistance = hit.distance;
-                bestY = hit.point.y;
-                foundValidHit = true;
-            }
-        }
-
-        return foundValidHit ? bestY : fallbackFloorY;
-    }
-
-    private bool IsValidSnapSurface(RaycastHit hit)
-    {
-        Collider col = hit.collider;
-        if (col == null || col.transform.IsChildOf(transform))
-        {
-            return false;
-        }
-
-        if (hit.normal.y < minSurfaceNormalY)
-        {
-            return false;
-        }
-
-        // Ignore player/hand colliders.
-        if (col.CompareTag("Player"))
-        {
-            return false;
-        }
-
-        // Allow static surfaces (floor/walls) and other FloorSnapTiles (for multi-tier stacking),
-        // while ignoring loose dynamic props like spheres or cubes.
-        Rigidbody hitBody = hit.rigidbody;
-        if (hitBody != null && !hitBody.isKinematic && col.GetComponentInParent<FloorSnapTile>() == null)
-        {
-            return false;
-        }
-
-        return true;
+        float halfHeight = size.y * 0.5f;
+        targetPosition = new Vector3(snappedX, surfaceY + halfHeight, snappedZ);
     }
 
     private void UpdateGhostPreview()
     {
-        EnsurePreviewGhost();
+        Vector3 size = TileSize;
+        if (m_PreviewGhost == null)
+        {
+            m_PreviewGhost = SnapPreviewHelper.CreatePreviewGhost(
+                $"{gameObject.name}_SnapPreview",
+                size,
+                previewColor,
+                out m_PreviewMaterial);
+        }
+
         if (m_PreviewGhost == null)
         {
             return;
         }
 
         ComputeSnapPose(out Vector3 targetPosition, out Quaternion targetRotation);
+        m_PreviewGhost.transform.localScale = size;
         m_PreviewGhost.transform.SetPositionAndRotation(targetPosition, targetRotation);
         SetPreviewActive(true);
     }
 
-    private void EnsurePreviewGhost()
-    {
-        if (m_PreviewGhost != null)
-        {
-            return;
-        }
-
-        m_PreviewGhost = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        m_PreviewGhost.name = $"{gameObject.name}_SnapPreview";
-        m_PreviewGhost.transform.localScale = tileSize;
-
-        Collider ghostCollider = m_PreviewGhost.GetComponent<Collider>();
-        if (ghostCollider != null)
-        {
-            Destroy(ghostCollider);
-        }
-
-        Renderer ghostRenderer = m_PreviewGhost.GetComponent<Renderer>();
-        if (ghostRenderer != null)
-        {
-            m_PreviewMaterial = CreatePreviewMaterial();
-            if (m_PreviewMaterial != null)
-            {
-                ghostRenderer.sharedMaterial = m_PreviewMaterial;
-            }
-
-            ghostRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            ghostRenderer.receiveShadows = false;
-        }
-
-        m_PreviewGhost.SetActive(false);
-    }
-
-    private Material CreatePreviewMaterial()
-    {
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null)
-        {
-            shader = Shader.Find("Sprites/Default");
-        }
-        if (shader == null)
-        {
-            shader = Shader.Find("Standard");
-        }
-        if (shader == null)
-        {
-            return null;
-        }
-
-        Material mat = new Material(shader);
-        mat.color = previewColor;
-        if (mat.HasProperty("_BaseColor"))
-        {
-            mat.SetColor("_BaseColor", previewColor);
-        }
-
-        // Configure transparent blending for URP Unlit / Standard.
-        if (mat.HasProperty("_Surface"))
-        {
-            mat.SetFloat("_Surface", 1f);
-        }
-        if (mat.HasProperty("_Blend"))
-        {
-            mat.SetFloat("_Blend", 0f);
-        }
-        if (mat.HasProperty("_SrcBlend"))
-        {
-            mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-        }
-        if (mat.HasProperty("_DstBlend"))
-        {
-            mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-        }
-        if (mat.HasProperty("_ZWrite"))
-        {
-            mat.SetInt("_ZWrite", 0);
-        }
-
-        mat.SetOverrideTag("RenderType", "Transparent");
-        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-        return mat;
-    }
-
     private void SetPreviewActive(bool active)
     {
-        if (m_PreviewGhost != null && m_PreviewGhost.activeSelf != active)
-        {
-            m_PreviewGhost.SetActive(active);
-        }
+        SnapPreviewHelper.SetPreviewActive(m_PreviewGhost, active);
     }
 }

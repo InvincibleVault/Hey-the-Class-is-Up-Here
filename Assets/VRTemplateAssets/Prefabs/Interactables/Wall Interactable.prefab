@@ -433,6 +433,7 @@ GameObject:
   - component: {fileID: 5772849930776200815}
   - component: {fileID: 365257721316361150}
   - component: {fileID: 4332805695139172968}
+  - component: {fileID: 9102837465192837402}
   m_Layer: 0
   m_Name: Wall Interactable
   m_TagString: Untagged
@@ -585,7 +586,7 @@ MonoBehaviour:
   m_SmoothScale: 0
   m_SmoothScaleAmount: 8
   m_TightenScale: 0.1
-  m_ThrowOnDetach: 1
+  m_ThrowOnDetach: 0
   m_ThrowSmoothingDuration: 0.25
   m_ThrowSmoothingCurve:
     serializedVersion: 2
@@ -638,6 +639,39 @@ MonoBehaviour:
   m_MinimumScaleRatio: 0.25
   m_MaximumScaleRatio: 2
   m_ScaleMultiplier: 0.25
+--- !u!114 &9102837465192837402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6640387835271095783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4b8c2d1e6f349758b2d4c1e9f7a3021, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallSnap
+  defaultWallSize: {x: 0.8, y: 0.6, z: 0.1}
+  wallSnapRange: 0.55
+  orientationWeight: 0.14
+  allowEndToEndSnap: 1
+  allowCornerSnap: 1
+  allowTJunctionSnap: 1
+  allowVerticalStackSnap: 1
+  rotationSnapDegrees: 90
+  snapLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  fallbackFloorY: -0.03
+  raycastStartOffset: 0.5
+  maxRaycastDistance: 20
+  minSurfaceNormalY: 0.7
+  snapOnSpawn: 1
+  snapOnRelease: 1
+  lockKinematicOnSnap: 1
+  showGhostPreview: 1
+  wallSnapPreviewColor: {r: 0.25, g: 1, b: 0.45, a: 0.35}
+  floorSnapPreviewColor: {r: 0.15, g: 0.85, b: 1, a: 0.35}
 --- !u!1 &7610848028711754152
 GameObject:
   m_ObjectHideFlags: 0
